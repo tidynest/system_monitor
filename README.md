@@ -12,10 +12,10 @@ A high-performance, real-time system monitoring dashboard built with Rust and Ac
 - **Process Management**: Top consumers by CPU and memory with automatic deduplication
 
 ### Technical Highlights
-- **Real-time Updates**: Server-Sent Events deliver metrics every second without polling overhead
+- **Real-time Updates**: Server-Sent Events deliver CPU and memory every second. Disk, network and process panels are polled by HTMX every two to five seconds
 - **Resource Efficient**: Singleton system state management minimises collection overhead
 - **Production Ready**: Comprehensive error handling, logging, and configurable deployment options
-- **Zero JavaScript Dependencies**: Pure HTMX for dynamic content with minimal client footprint
+- **No JavaScript Framework**: HTMX for the polled panels and a small hand-written script for the SSE stream
 
 ## Installation
 
@@ -46,14 +46,13 @@ Configure the application through environment variables:
 |----------|---------|-------------|
 | `MONITOR_HOST` | `127.0.0.1` | Server bind address |
 | `MONITOR_PORT` | `8080` | Server port |
-| `MONITOR_UPDATE_INTERVAL` | `1` | Metrics refresh rate (seconds) |
-| `MONITOR_MAX_PROCESSES` | `5` | Number of top processes to display |
+| `MONITOR_UPDATE_INTERVAL` | `1` | Metrics refresh rate (seconds). Read and logged at startup, not applied yet: the stream is fixed at one second |
+| `MONITOR_MAX_PROCESSES` | `5` | Number of top processes to display. Read and logged at startup, not applied yet: the list is fixed at five |
 | `MONITOR_LOG_LEVEL` | `warn` | Logging verbosity (error/warn/info/debug) |
 
 ### Example Configuration
 ```bash
 export MONITOR_PORT=3000
-export MONITOR_UPDATE_INTERVAL=2
 export MONITOR_LOG_LEVEL=info
 cargo run --release
 ```
@@ -130,7 +129,7 @@ cargo run --release
 ### Technology Stack
 - **Backend**: Rust, Actix-web 4.x
 - **System Info**: sysinfo crate for cross-platform metrics
-- **Frontend**: HTMX for dynamic updates, pure CSS for styling
+- **Frontend**: HTMX for the polled panels, a hand-written script for the SSE stream, pure CSS for styling
 - **Serialisation**: Serde with JSON for data exchange
 
 ## API Endpoints
@@ -177,7 +176,6 @@ If real-time updates aren't working:
 3. Verify compression middleware bypass is active
 
 ### High CPU Usage
-- Increase `MONITOR_UPDATE_INTERVAL` to reduce collection frequency
 - Check for runaway processes in the process list
 
 ### Permission Errors
