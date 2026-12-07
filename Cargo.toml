@@ -12,14 +12,16 @@ async-stream = "0.3.6"
 # Date and time
 chrono = "0.4.44"
 
-# Web framework. Defaults minus `http2`: the server binds plain HTTP/1.1, and
-# leaving it out keeps h2 (RUSTSEC-2026-0258, no 0.3 fix) out of the build.
-actix-web = { version = "4.13.0", default-features = false, features = ["macros", "compress-brotli", "compress-gzip", "compress-zstd", "cookies", "unicode", "compat", "ws"] }
-actix-files = "0.6.10"
+# Web framework. Defaults minus `http2` and `cookies`: the server binds plain
+# HTTP/1.1, so leaving `http2` out keeps h2 (RUSTSEC-2026-0258, no 0.3 fix) out
+# of the build, and nothing here sets or reads a cookie, so leaving `cookies`
+# out keeps cookie 0.16 (RUSTSEC-2026-0594) out as well.
+actix-web = { version = "4.18.2", default-features = false, features = ["macros", "compress-brotli", "compress-gzip", "compress-zstd", "unicode", "compat", "ws"] }
+actix-files = "0.7.4"
 
 # Serialisation
 serde = { version = "1.0.228", features = ["derive"] }
-serde_json = "1.0.149"
+serde_json = "1.0.157"
 
 # System information
 sysinfo = "0.38.4"
